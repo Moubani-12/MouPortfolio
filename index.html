@@ -32,6 +32,79 @@
             --font-s: 'Instrument Serif', serif;
         }
 
+        body.light-mode {
+            --bg: #f8fafc;
+            --bg2: #f1f5f9;
+            --bg3: #e2e8f0;
+            --white: #0f172a;
+            --white2: #1e293b;
+            --muted: #64748b;
+            --muted2: #475569;
+            --border: rgba(124, 58, 237, 0.25);
+            --purple-glow: rgba(124, 58, 237, 0.1);
+            --purple-glow2: rgba(124, 58, 237, 0.05);
+        }
+
+        /* DYNAMIC LOADER */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            z-index: 99999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.7s cubic-bezier(0.8, 0, 0.2, 1), visibility 0.7s;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .loader-text {
+            font-family: var(--font-b);
+            font-size: 26px;
+            color: var(--purple-light);
+            font-weight: 500;
+        }
+
+        .loader-bar {
+            width: 220px;
+            height: 2px;
+            background: var(--border);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .loader-progress {
+            width: 0%;
+            height: 100%;
+            background: var(--purple-light);
+            transition: width 0.1s linear;
+        }
+
+        body.loading {
+            overflow: hidden !important;
+        }
+
+        body:not(.loaded) .hero-tag,
+        body:not(.loaded) .hero-name,
+        body:not(.loaded) .hero-sub,
+        body:not(.loaded) .hero-btns,
+        body:not(.loaded) .hero-scroll,
+        body:not(.loaded) .hero-right {
+            animation-play-state: paused !important;
+        }
+
         *,
         *::before,
         *::after {
@@ -1331,7 +1404,16 @@
     </style>
 </head>
 
-<body>
+<body class="loading">
+    <div id="loader">
+        <div class="loader-content">
+            <div class="loader-text">0%</div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+
     <div id="cur"></div>
     <div id="cur-r"></div>
 
@@ -1344,7 +1426,11 @@
             <li><a href="#experience">Experience</a></li>
             <li><a href="#contact">Contact</a></li>
         </ul>
-        <a href="mailto:mou604661@gmail.com" class="n-btn">Hire Me</a>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button id="theme-toggle"
+                style="background:none; border:none; color:var(--purple-light); cursor:none; font-size:22px; transition: transform 0.3s; z-index: 10; padding:0;">☾</button>
+            <a href="#contact" class="n-btn">Hire Me</a>
+        </div>
     </nav>
 
     <section id="hero">
@@ -1662,7 +1748,9 @@
 
             <div class="form-card reveal rd2">
                 <div class="f-title">Send a Message</div>
-                <form action="https://formsubmit.co/mou604661@gmail.com" method="POST" target="_blank">
+                <form action="https://api.web3forms.com/submit" method="POST">
+                    <input type="hidden" name="access_key" value="b17db808-afb4-478e-9326-eb83681ab6b5">
+
                     <div class="f-group">
                         <label class="f-label">Your Name</label>
                         <input type="text" name="name" id="f-name" class="f-input" placeholder="Jane Smith" required />
@@ -1674,7 +1762,7 @@
                     </div>
                     <div class="f-group">
                         <label class="f-label">Subject</label>
-                        <input type="text" name="_subject" id="f-subject" class="f-input"
+                        <input type="text" name="subject" id="f-subject" class="f-input"
                             placeholder="Collaboration / Opportunity / Hello" />
                     </div>
                     <div class="f-group">
@@ -1769,6 +1857,40 @@
         }, { threshold: 0.3 });
         document.querySelectorAll('.sk-cat').forEach(function (el) { barObs.observe(el); });
 
+        // LIGHT/DARK THEME TOGGLE
+        var themeToggle = document.getElementById('theme-toggle');
+        var currentTheme = localStorage.getItem('theme') || 'dark';
+        if (currentTheme === 'light') { document.body.classList.add('light-mode'); themeToggle.innerText = '☀'; }
+        themeToggle.addEventListener('click', function () {
+            document.body.classList.toggle('light-mode');
+            if (document.body.classList.contains('light-mode')) {
+                localStorage.setItem('theme', 'light');
+                themeToggle.innerText = '☀';
+            } else {
+                localStorage.setItem('theme', 'dark');
+                themeToggle.innerText = '☾';
+            }
+        });
+
+        // DYNAMIC LOADER
+        var loaderText = document.querySelector('.loader-text');
+        var loaderProgress = document.querySelector('.loader-progress');
+        var loader = document.getElementById('loader');
+        var loadCount = 0;
+        var loadInterval = setInterval(function () {
+            loadCount += Math.floor(Math.random() * 8) + 4;
+            if (loadCount >= 100) {
+                loadCount = 100;
+                clearInterval(loadInterval);
+                setTimeout(function () {
+                    loader.classList.add('hidden');
+                    document.body.classList.remove('loading');
+                    document.body.classList.add('loaded');
+                }, 400);
+            }
+            loaderText.innerText = loadCount + '%';
+            loaderProgress.style.width = loadCount + '%';
+        }, 50);
 
     </script>
 </body>
